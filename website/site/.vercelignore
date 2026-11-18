@@ -1,0 +1,6 @@
+node_modules
+.astro
+dist
+.env*
+# Payments run on the original project (lilt-checkout), which holds the Razorpay keys; vercel.json forwards /api there.
+api

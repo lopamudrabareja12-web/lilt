@@ -1,0 +1,26 @@
+---
+import { wave } from '../lib/wave.js';
+import { BOTH, rupees } from '../data/site.js';
+---
+<section class="both wrap">
+  <div class="both-coins" aria-hidden="true">
+    <img src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+    <img src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+  </div>
+  <div class="both-text">
+    <h2 data-lines>Want <em>both</em>?</h2>
+    <p data-reveal>{BOTH.blurb}</p>
+  </div>
+  <p class="price num both-price" data-reveal>{rupees(BOTH.price)}</p>
+  <button class="btn" type="button" data-reveal data-add="both" set:html={wave(BOTH.add)}></button>
+</section>
+<style>
+  .both{margin-top:var(--sec);display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:clamp(16px,3vw,48px)}
+  .both::before,.both::after{content:'';grid-column:1/-1;border-top:1px solid var(--chip-20)}
+  .both-coins{display:flex}
+  .both-coins img{width:clamp(56px,6vw,88px);height:auto;filter:drop-shadow(0 6px 8px rgb(36 22 18 / .18))}
+  .both-coins img+img{margin-left:-28%;transform:rotate(120deg)}
+  .both h2{font-size:clamp(32px,3.4vw,52px)}
+  .both p{color:var(--chip-70);margin-top:6px}
+  @media (max-width: 760px){ .both{grid-template-columns:auto 1fr} .both-price{grid-column:1} }
+</style>

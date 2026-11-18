@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductTop from '../components/ProductTop.astro';
+import BothBand from '../components/BothBand.astro';
+import { PRODUCTS } from '../data/site.js';
+const p = PRODUCTS.jar;
+---
+<Base title="The cookie coin jar" description={`${p.blurb} ₹${p.price} a jar. Pre-order the first batch of Lilt.`} page="jar">
+  <ProductTop p={p}
+    img={{ src: '/img/jar-top-down-1200.jpg', srcset: '/img/jar-top-down-1200.jpg 1200w, /img/jar-top-down-2400.jpg 2400w', phone: '/img/jar-top-down-square.jpg', alt: 'An open glass jar full of cookie coins seen from above, its gold lid beside it', pos: '42% 50%' }}
+    facts={['10 to 12 cookie coins in a jar', 'Triple chocolate chip', 'Hand-baked', 'Glass jar, gold lid']} />
+
+  <section class="up">
+    <picture class="up-pic par melt" data-par>
+      <source media="(max-width: 860px)" srcset="/img/coin-snap-phone.jpg" />
+      <img src="/img/coin-snap-1200.jpg" srcset="/img/coin-snap-1200.jpg 1200w, /img/coin-snap-2400.jpg 2400w" sizes="100vw" width="2400" height="1340" alt="A cookie coin snapped in half, a chocolate chip melting between the halves" loading="lazy" />
+    </picture>
+    <div class="up-copy wrap"><h2 data-lines>Bite-sized. To share, snack on or&nbsp;<em>gift</em>.</h2></div>
+  </section>
+
+  <BothBand />
+
+  <section class="next wrap" data-reveal>
+    <p class="label">Also in the first batch</p>
+    <a class="next-link" href="/big-cookie/">The big <em>cookie</em> <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+<style>
+  .up{position:relative;margin-top:var(--sec)}
+  .up-pic{display:block;height:min(92dvh, 56vw)}
+  .up-pic img{width:100%;height:112%;object-fit:cover}
+  .up-copy{position:absolute;inset:clamp(40px,6vw,96px) 0 auto 0}
+  .up-copy h2{max-width:11ch}
+  .next{padding-top:var(--sec);display:grid;gap:12px}
+  .next-link{font-family:var(--serif);letter-spacing:-.025em;line-height:1;font-size:var(--t-h1);text-decoration:none;transition:color .4s}
+  .next-link em{color:var(--dough)}
+  .next-link:hover{color:var(--dough)}
+  @media (max-width: 860px){ .up{display:flex;flex-direction:column-reverse} .up-pic{height:auto;aspect-ratio:4/5} .up-copy{position:static;width:100%;margin-bottom:12px} }
+</style>

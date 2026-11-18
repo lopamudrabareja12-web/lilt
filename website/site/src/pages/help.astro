@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { wave } from '../lib/wave.js';
+// Only facts already stated on the site. Contact details, delivery area, ingredients and policy text
+// are still to come from the founder; they are listed in brief/MESSAGE.md under Missing.
+const qs = [
+  { q: 'What am I paying for?', a: 'A pre-order for the first batch of Lilt. Your payment confirms your place on the list.' },
+  { q: 'When do I get my order?', a: 'We message you to confirm your delivery or pickup details before anything is sent.' },
+  { q: 'How do I pay?', a: 'Secure payment by Razorpay: UPI, cards, netbanking and wallets.' },
+  { q: 'Do I get a receipt?', a: 'Yes. You get a payment receipt by email straight away. Keep it as your proof.' },
+  { q: 'What if you cannot deliver?', a: 'If we cannot deliver your order, you get a full refund.' },
+  { q: 'How many can I order?', a: 'Up to 20 of each item in one order.' },
+];
+---
+<Base title="Help" description="Answers about Lilt pre-orders, payment, receipts and refunds." page="help">
+  <section class="help wrap">
+    <h1 data-lines data-first><em>Help</em>.</h1>
+    <dl>
+      {qs.map((x) => (<div data-reveal><dt>{x.q}</dt><dd>{x.a}</dd></div>))}
+    </dl>
+    <div class="go" data-reveal><a class="btn" href="/order/" set:html={wave('Pre-order')}></a></div>
+  </section>
+</Base>
+<style>
+  .help{padding-top:calc(var(--pad) + 160px)}
+  dl{margin:clamp(48px,6vw,88px) 0 0;display:grid}
+  dl div{display:grid;grid-template-columns:1fr 1.3fr;gap:12px 48px;padding:24px 0;border-top:1px solid var(--chip-20)}
+  dt{font-family:var(--serif);font-size:var(--t-h3);letter-spacing:-.015em;line-height:1.15}
+  dd{color:var(--chip-70);max-width:46ch}
+  .go{margin-top:clamp(48px,6vw,88px)}
+  @media (max-width: 760px){ dl div{grid-template-columns:1fr} }
+</style>

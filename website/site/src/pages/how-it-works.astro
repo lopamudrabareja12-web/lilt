@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { wave } from '../lib/wave.js';
+import { STEPS } from '../data/site.js';
+---
+<Base title="How it works" description="How a Lilt pre-order works: pay, get on the first-batch list, we check in, and you are covered by a full refund." page="how">
+  <section class="how wrap">
+    <h1 data-lines data-first>How your pre&#8209;order&nbsp;<em>works</em>.</h1>
+    <p class="lead sub" data-reveal>Four simple steps, and nothing is sent until you have heard from us.</p>
+    <ol>
+      {STEPS.map((s, i) => (
+        <li data-reveal>
+          <span class="n num" aria-hidden="true" data-roll><img src="/img/coin-cut-360.png" width="360" height="360" alt="" /><b>{i + 1}</b></span>
+          <div><h2>{s.t}</h2><p>{s.d}</p></div>
+        </li>
+      ))}
+    </ol>
+    <div class="pay" data-reveal>
+      <h2>Paying</h2>
+      <p>Secure payment by Razorpay: UPI, cards, netbanking and wallets. You get a payment receipt by email straight away.</p>
+    </div>
+    <div class="go" data-reveal>
+      <a class="btn" href="/order/" set:html={wave('Pre-order')}></a>
+      <a class="link" href="/help/">Help</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .how{padding-top:calc(var(--pad) + 160px)}
+  h1{max-width:11ch}
+  .sub{margin-top:20px;max-width:30ch}
+  ol{list-style:none;margin:clamp(56px,7vw,104px) 0 0;padding:0;display:grid}
+  li{display:grid;grid-template-columns:clamp(64px,7vw,96px) 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(24px,3vw,36px) 0;border-top:1px solid var(--chip-20)}
+  .n{position:relative;aspect-ratio:1;display:grid;place-items:center}
+  .n img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgb(36 22 18 / .18))}
+  li:nth-child(2) .n img{transform:rotate(90deg)} li:nth-child(3) .n img{transform:rotate(200deg)} li:nth-child(4) .n img{transform:rotate(300deg)}
+  .n b{position:relative;font-family:var(--serif);font-size:clamp(28px,2.6vw,40px);font-weight:500;color:var(--surface);text-shadow:0 2px 10px rgb(36 22 18 / .7)}
+  li h2{font-size:clamp(28px,3vw,44px)}
+  li p{margin-top:8px;color:var(--chip-70);max-width:44ch}
+  .pay{margin-top:clamp(48px,6vw,88px);padding-top:24px;border-top:1px solid var(--chip-20);display:grid;grid-template-columns:clamp(64px,7vw,96px) 1fr;gap:clamp(20px,4vw,56px)}
+  .pay h2{font-size:var(--t-h3);grid-column:2}
+  .pay p{grid-column:2;color:var(--chip-70);max-width:44ch}
+  .go{margin-top:clamp(48px,6vw,88px);display:flex;gap:28px;align-items:center}
+  @media (max-width: 640px){ .pay{grid-template-columns:1fr} .pay h2,.pay p{grid-column:1} }
+</style>

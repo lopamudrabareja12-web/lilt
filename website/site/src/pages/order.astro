@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import { wave } from '../lib/wave.js';
+import { PRODUCTS, rupees } from '../data/site.js';
+const items = [PRODUCTS.jar, PRODUCTS.big];
+---
+<Base title="Your order" description="Your Lilt pre-order. Pay securely with Razorpay." page="order">
+  <script slot="head" is:inline src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+
+  <section class="order wrap" data-order>
+    <div class="left">
+      <h1 data-lines data-first>Your <em>order</em>.</h1>
+      <div class="pile" aria-hidden="true" data-pile></div>
+
+      <ul class="items">
+        {items.map((p) => (
+          <li data-item={p.id}>
+            <div class="it-name"><a href={p.path}>{p.name}</a><span class="label num">{rupees(p.price)} {p.unit}</span></div>
+            <div class="qty" data-step={p.id}>
+              <button type="button" data-d="-1" aria-label={`One fewer: ${p.short}`}>−</button>
+              <output class="num" aria-live="polite">0</output>
+              <button type="button" data-d="1" aria-label={`One more: ${p.short}`}>+</button>
+            </div>
+            <span class="it-sum num" data-sum>₹0</span>
+          </li>
+        ))}
+      </ul>
+      <div class="total"><span>Total</span><b class="price num" data-total>₹0</b></div>
+      <p class="empty" data-empty>Your jar is empty. Add a jar or a big cookie with the + buttons.</p>
+    </div>
+
+    <form class="right" novalidate data-form>
+      <h2>Your details</h2>
+      <label>Name<input name="name" autocomplete="name" required maxlength="80" /></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="15" aria-describedby="phone-hint" /><small id="phone-hint">10-digit mobile number</small></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="email-hint" /><small id="email-hint">Your receipt goes here</small></label>
+      <p class="msg" role="status" data-msg></p>
+      <button class="btn pay" type="submit" data-pay>Pay ₹0</button>
+      <p class="secure">Secure payment by Razorpay: UPI, cards, netbanking and wallets. Pre-order for the first batch; we message you before anything is sent.</p>
+    </form>
+  </section>
+
+  <section class="done wrap" data-done hidden tabindex="-1">
+    <div class="done-coins" aria-hidden="true">
+      <img src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+      <img src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+      <img src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+    </div>
+    <h1>You are on the&nbsp;<em>list</em>.</h1>
+    <p>Payment received. Your receipt is on its way to your email. We will message you to confirm delivery or pickup before anything is sent.</p>
+    <p class="ref">Payment reference: <b data-ref></b></p>
+    <a class="btn" href="/" set:html={wave('Back to Lilt')}></a>
+  </section>
+</Base>
+
+<script>
+  import { getCart, setCart, onCart } from '../lib/cart.js';
+  import { wave } from '../lib/wave.js';
+  const PRICES = { big: 159, jar: 299 }; // display only; the server sets the real amount
+  const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+
+  const root = document.querySelector('[data-order]');
+  const form = document.querySelector('[data-form]');
+  const payBtn = form.querySelector('[data-pay]');
+  const msg = form.querySelector('[data-msg]');
+  const pile = root.querySelector('[data-pile]');
+  let busy = false;
+
+  const total = (c) => c.big * PRICES.big + c.jar * PRICES.jar;
+
+  function render(c) {
+    root.querySelectorAll('[data-item]').forEach((li) => {
+      const id = li.dataset.item;
+      li.querySelector('output').textContent = c[id];
+      li.querySelector('[data-sum]').textContent = rupees(c[id] * PRICES[id]);
+      li.classList.toggle('zero', c[id] === 0);
+    });
+    const t = total(c);
+    root.querySelector('[data-total]').textContent = rupees(t);
+    root.querySelector('[data-empty]').hidden = t > 0;
+    payBtn.innerHTML = busy ? wave('Opening payment…') : wave('Pay ' + rupees(t));
+    payBtn.disabled = busy || t === 0;
+    payBtn.setAttribute('aria-busy', String(busy));
+    // One coin per item in the pile, up to 24
+    const n = Math.min(c.big + c.jar, 24);
+    const have = pile.children.length;
+    for (let i = have; i < n; i++) {
+      const img = document.createElement('img');
+      img.src = '/img/coin-cut-120.png'; img.alt = ''; img.width = 120; img.height = 120;
+      img.style.setProperty('--r', `${(i * 137) % 360}deg`);
+      img.style.setProperty('--x', `${((i * 53) % 9) - 4}px`);
+      pile.appendChild(img);
+    }
+    while (pile.children.length > n) pile.lastChild.remove();
+  }
+
+  onCart(render);
+
+  root.querySelectorAll('[data-step]').forEach((q) => {
+    q.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-d]'); if (!b) return;
+      const c = getCart(); c[q.dataset.step] += Number(b.dataset.d); setCart(c); msg.textContent = '';
+    });
+  });
+
+  function field(n) { return form.elements[n]; }
+  function check() {
+    ['name', 'phone', 'email'].forEach((n) => field(n).removeAttribute('aria-invalid'));
+    const name = field('name').value.trim();
+    const phone = field('phone').value.replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, '');
+    const email = field('email').value.trim();
+    let bad = null;
+    if (!name) bad = ['name', 'Please add your name.'];
+    else if (!/^[6-9]\d{9}$/.test(phone)) bad = ['phone', 'Please enter a 10-digit Indian mobile number.'];
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad = ['email', 'Please enter a valid email for your receipt.'];
+    if (bad) { field(bad[0]).setAttribute('aria-invalid', 'true'); field(bad[0]).focus(); msg.textContent = bad[1]; return null; }
+    return { name, phone, email };
+  }
+  function setBusy(v) { busy = v; render(getCart()); }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const c = getCart();
+    if (!total(c)) { msg.textContent = 'Add a jar or a big cookie first.'; return; }
+    const who = check(); if (!who) return;
+    if (!window.Razorpay) { msg.textContent = "Payment didn't load. Check your connection and refresh the page."; return; }
+    msg.textContent = '';
+    setBusy(true);
+    fetch('/api/create-order', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ big: c.big, jar: c.jar, ...who }),
+    }).then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }))
+      .then((o) => {
+        const rzp = new window.Razorpay({
+          key: o.keyId, order_id: o.orderId, amount: o.amount, currency: 'INR',
+          name: 'Lilt', description: 'First batch pre-order',
+          prefill: { name: who.name, email: who.email, contact: who.phone },
+          theme: { color: '#B02A52' },
+          handler(resp) {
+            msg.textContent = 'Confirming your payment…';
+            fetch('/api/verify-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) })
+              .then((r) => r.json().then((j) => ({ ok: r.ok && j.verified })))
+              .then((x) => {
+                setBusy(false);
+                if (!x.ok) { msg.textContent = `We couldn't confirm this payment. If money left your account, keep this reference: ${resp.razorpay_payment_id}.`; return; }
+                setCart({ big: 0, jar: 0 });
+                const done = document.querySelector('[data-done]');
+                done.querySelector('[data-ref]').textContent = resp.razorpay_payment_id;
+                root.hidden = true; done.hidden = false; done.focus(); scrollTo(0, 0);
+              })
+              .catch(() => { setBusy(false); msg.textContent = `Payment went through but we couldn't confirm it here. Keep your reference: ${resp.razorpay_payment_id}.`; });
+          },
+          modal: { ondismiss() { setBusy(false); msg.textContent = "Payment cancelled. Your order is still here when you're ready."; } },
+        });
+        rzp.on('payment.failed', (r) => { msg.textContent = 'Payment failed: ' + ((r.error && r.error.description) || 'please try again.'); });
+        rzp.open();
+      })
+      .catch((err) => { setBusy(false); msg.textContent = err.message; });
+  });
+</script>
+
+<style>
+  .order{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(32px,6vw,104px);padding-top:calc(var(--pad) + 160px);align-items:start}
+  .pile{display:flex;flex-wrap:wrap;gap:0;min-height:64px;margin:28px 0 20px;max-width:560px}
+  .pile :global(img){width:56px;height:56px;margin:-6px -8px 0 0;transform:translateX(var(--x)) rotate(var(--r));filter:drop-shadow(0 4px 5px rgb(36 22 18 / .2));
+    animation:drop .7s var(--out) both}
+  @keyframes drop{from{transform:translateY(-60px) rotate(0);opacity:0}}
+  .items{list-style:none;margin:0;padding:0}
+  .items li{display:grid;grid-template-columns:1fr auto 90px;gap:16px;align-items:center;padding:18px 0;border-top:1px solid var(--chip-20)}
+  .items li.zero .it-sum{color:var(--chip-55)}
+  .it-name{display:grid;gap:4px}
+  .it-name a{font-family:var(--serif);font-size:var(--t-h3);letter-spacing:-.015em;line-height:1.1;text-decoration:none}
+  .it-name a:hover{color:var(--dough)}
+  .it-sum{text-align:right;font-weight:500;font-size:18px}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-top:1px solid var(--chip-20);border-bottom:1px solid var(--chip-20)}
+  .total span{font-weight:500;font-size:17px}
+  .empty{margin-top:16px;color:var(--chip-70)}
+
+  .right{display:grid;gap:18px;background:var(--veil);border-radius:24px;padding:clamp(24px,3vw,40px);position:sticky;top:24px;box-shadow:0 0 0 1px var(--chip-12)}
+  .right h2{font-size:var(--t-h3)}
+  label{display:grid;gap:8px;font-weight:500;font-size:14px}
+  input{font:inherit;font-weight:500;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid var(--chip-20);background:var(--surface);color:var(--chip);min-width:0;transition:border-color .3s}
+  input:focus{outline:none;border-color:var(--chip)}
+  input[aria-invalid="true"]{border-color:#9B2C1F}
+  small{font-weight:400;font-size:13px;color:var(--chip-55)}
+  .msg{min-height:1.4em;color:#9B2C1F;font-weight:500}
+  .pay{width:100%;font-size:18px;padding:18px}
+  .secure{font-size:13px;color:var(--chip-55);text-align:center;max-width:42ch;justify-self:center}
+
+  .done{padding-top:calc(var(--pad) + 160px);display:grid;gap:22px;justify-items:start;outline:none}
+  .done h1{max-width:9ch}
+  .done p{font-size:var(--t-lead);max-width:40ch;color:var(--chip-70)}
+  .done .ref b{color:var(--chip);word-break:break-all;font-weight:600}
+  .done-coins{display:flex}
+  .done-coins img{width:clamp(64px,7vw,104px);height:auto;margin-right:-24px;animation:drop .9s var(--out) both;filter:drop-shadow(0 6px 8px rgb(36 22 18 / .2))}
+  .done-coins img:nth-child(2){animation-delay:.15s;transform:rotate(120deg)} .done-coins img:nth-child(3){animation-delay:.3s;transform:rotate(240deg)}
+
+  @media (max-width: 900px){
+    .order{grid-template-columns:1fr}
+    .right{position:static}
+    .items li{grid-template-columns:1fr auto;}
+    .it-sum{grid-column:2;text-align:right}
+  }
+  @media (prefers-reduced-motion: reduce){ .pile :global(img),.done-coins img{animation:none} }
+</style>

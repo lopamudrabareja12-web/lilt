@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { wave } from '../lib/wave.js';
+---
+<Base title="Not found" page="404">
+  <section class="lost">
+    <img class="rolling" src="/img/coin-cut-360.png" width="360" height="360" alt="" />
+    <h1>This coin rolled&nbsp;<em>away</em>.</h1>
+    <p class="lead">The page you wanted isn't here.</p>
+    <a class="btn" href="/" set:html={wave('Back to the jar')}></a>
+  </section>
+</Base>
+<style>
+  .lost{min-height:100dvh;display:grid;align-content:center;justify-items:start;gap:20px;padding:calc(var(--pad) + 96px) var(--pad) var(--pad);overflow:hidden;position:relative}
+  h1{max-width:10ch}
+  .rolling{position:absolute;width:clamp(120px,14vw,220px);right:var(--pad);bottom:18vh;animation:roll 3.2s var(--out) both}
+  @keyframes roll{from{transform:translateX(-80vw) rotate(-720deg)}}
+  @media (prefers-reduced-motion: reduce){ .rolling{animation:none} }
+</style>

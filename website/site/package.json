@@ -1,0 +1,16 @@
+{
+  "name": "lilt-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4710",
+    "build": "astro build",
+    "preview": "astro preview --port 4711"
+  },
+  "dependencies": {
+    "astro": "5.16.0",
+    "gsap": "3.15.1",
+    "lenis": "1.3.27",
+    "matter-js": "0.20.0"
+  }
+}

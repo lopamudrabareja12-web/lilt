@@ -1,0 +1,123 @@
+/* Lilt. Colours sampled from the product photos (the photos are graded to --surface so they melt into the page).
+   Two faces: Bricolage Grotesque (wordmark, hero, body, buttons; its round o is what the coin replaces) and
+   Newsreader (headings; its italic, in dough brown, is the accent). */
+:root{
+  /* The founder's light theme (2026-11-16), her names and hex codes */
+  --surface:#FBF3E6;        /* Cream: the page */
+  --card:#FFFFFF;           /* White: cards */
+  --soft:#F3E3CF;           /* Soft cream: soft panels */
+  --chip:#3B1F17;           /* Cocoa: text and dark panels */
+  --chip-70:#7A6258;        /* Muted brown: secondary text */
+  --chip-55:#7A6258;
+  --line:#E8D9C6;           /* Line: borders */
+  --chip-20:#E8D9C6;
+  --chip-12:rgb(59 31 23 / .08);
+  --veil:#FFFFFF;           /* fields and panels sit on white cards */
+  --berry:#B02A52;          /* Berry pink: main accent, buttons and headings */
+  --caramel:#C9812F;        /* Caramel: highlights and dashed borders */
+  --on-dark:#D8BFAE;        /* Light cocoa: text on dark */
+  --dough:var(--chip);      /* the italic word in each heading: cocoa against the berry heading */
+  --lid:var(--caramel);
+  --font:'Bricolage Grotesque', system-ui, sans-serif;
+  --serif:'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --out:cubic-bezier(.16,1,.3,1);
+  --io:cubic-bezier(.83,0,.17,1);
+  --pad:clamp(20px, 3.2vw, 48px);
+  --max:1360px;
+  --sec:clamp(96px, 11vw, 168px);
+  /* type scale */
+  --t-label:13px;
+  --t-small:14px;
+  --t-body:clamp(16px, 1.05vw, 17px);
+  --t-lead:clamp(18px, 1.3vw, 20px);
+  --t-h3:clamp(22px, 1.8vw, 28px);
+  --t-h2:clamp(38px, 4.2vw, 66px);
+  --t-h1:clamp(46px, 5.4vw, 88px);
+  --t-price:clamp(30px, 2.8vw, 44px);
+  --z-nav:20; --z-cart:30; --z-fly:40; --z-menu:50;
+}
+
+/* No scrollbar anywhere: nothing on screen gives away how long the page is. Scrolling still works. */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Lenis */
+html.lenis,html.lenis body{height:auto}
+.lenis-smooth{scroll-behavior:auto!important}
+.lenis-stopped{overflow:clip}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--surface);color:var(--chip);font-family:var(--font);font-optical-sizing:auto;font-size:var(--t-body);line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--chip);outline-offset:4px;border-radius:4px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{color:var(--berry);font-family:var(--serif);font-weight:400;letter-spacing:-.025em;line-height:1;text-wrap:balance;font-optical-sizing:auto}
+h1{font-size:var(--t-h1)}
+h2{font-size:var(--t-h2)}
+h3{font-size:var(--t-h3);letter-spacing:-.015em;line-height:1.1}
+h1 em,h2 em,h3 em{font-style:italic;color:var(--dough)}
+p{text-wrap:pretty}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-60px;z-index:100;background:var(--chip);color:var(--on-dark);padding:10px 16px;border-radius:999px;text-decoration:none}
+.skip:focus{top:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Letter roll on every text button (Disojo rule) */
+.wave-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wave{display:inline-block;overflow:hidden;vertical-align:top;line-height:1.25;padding-bottom:.04em;white-space:nowrap}
+.wave .ch{display:inline-block;position:relative;white-space:pre;transition:transform .5s var(--io);transition-delay:calc(var(--i)*14ms)}
+.wave .ch::after{content:attr(data-c);position:absolute;left:0;top:100%}
+:is(a,button):is(:hover,:focus-visible) .wave .ch{transform:translateY(-100%)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:600;font-size:16px;
+  line-height:1;text-decoration:none;padding:15px 24px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--berry);color:#fff;transition:transform .5s var(--out), background-color .3s}
+.btn:hover{background:var(--chip)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--berry);box-shadow:inset 0 0 0 1.5px var(--berry)}
+.btn.ghost:hover{background:var(--berry);color:#fff}
+.btn.small{font-size:15px;padding:12px 18px}
+.btn[aria-busy="true"],.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn:disabled:hover{background:var(--berry)}
+.link{font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px;transition:background-size .5s var(--out)}
+.link:hover{background-size:0 1px;background-position:100% 100%}
+
+/* Reveal on scroll: visible without JS; when JS runs, GSAP brings each one in (src/lib/page.js) */
+.js [data-reveal]{opacity:0;transform:translateY(28px)}
+.js.no-motion [data-reveal],.js [data-first] [data-reveal]{opacity:1;transform:none}
+.ln-mask{padding-bottom:.08em;margin-bottom:-.08em}
+
+/* Photos that melt into the surface: their own edges fade out instead of ending in a hard line */
+.melt{-webkit-mask-image:linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent);mask-image:linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent)}
+.par{overflow:hidden}
+.par img,.par video{will-change:transform}
+
+/* Layout helpers */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.label{font-size:var(--t-label);font-weight:500;color:var(--chip-70);letter-spacing:.01em}
+.lead{font-size:var(--t-lead);color:var(--chip-70);line-height:1.45}
+.price{font-family:var(--font);font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:var(--t-price);line-height:1}
+.rule{border:0;border-top:1px dashed var(--caramel);margin:0}
+
+/* Quantity stepper (product pages and the order page) */
+.qty{display:inline-flex;align-items:center;gap:2px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--chip-20);padding:3px;background:var(--veil)}
+.qty button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--chip);font:inherit;font-size:20px;font-weight:500;cursor:pointer;transition:background-color .3s}
+.qty button:hover{background:var(--chip-12)}
+.qty output{min-width:28px;text-align:center;font-weight:600;font-size:17px}
+
+@media (prefers-reduced-motion: reduce){
+  .wave .ch{transition:none;transform:none!important}
+  .js [data-reveal]{opacity:1;transform:none}
+  .btn,.link{transition:none}
+}
+
+/* Coin physics (src/lib/coins.js) */
+.coin-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+[data-coins]{position:relative;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[data-coins].can-grab{cursor:grab}
+[data-coins].grabbing{cursor:grabbing}

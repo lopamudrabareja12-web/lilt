@@ -1,0 +1,174 @@
+---
+import '../styles/site.css';
+import { SITE } from '../data/site.js';
+import { wave } from '../lib/wave.js';
+interface Props { title?: string; description?: string; page?: string; }
+const { title, description = SITE.description, page = '' } = Astro.props;
+const fullTitle = title ? `${title} · Lilt` : 'Lilt · Cookie coins, hand-baked';
+const links = [
+  { href: '/coin-jar/', label: 'Coin jar', id: 'jar' },
+  { href: '/big-cookie/', label: 'Big cookie', id: 'big' },
+  { href: '/how-it-works/', label: 'How it works', id: 'how' },
+];
+const year = 2026;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#FBF3E6" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="/img/og.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" />
+  <script is:inline>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-motion')</script>
+  <slot name="head" />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="mark" href="/" aria-label="Lilt, home" aria-current={page === 'home' ? 'page' : undefined}>lilt</a>
+    <nav class="links" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={page === l.id ? 'page' : undefined} set:html={wave(l.label)}></a>)}
+    </nav>
+  </header>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" set:html={wave('Menu')}></button>
+
+  <a class="cart" href="/order/" data-cart aria-label="Your order: 0 items">
+    <svg viewBox="0 0 48 58" aria-hidden="true">
+      <rect class="lid" x="9" y="2" width="30" height="8" rx="2.5" />
+      <path class="glass" d="M11 12h26v4c3 1.5 5 4 5 7.5V50a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V23.5c0-3.5 2-6 5-7.5z" />
+      <g class="coins"></g>
+    </svg>
+    <span class="cart-n num" data-cart-n>0</span>
+  </a>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Menu">
+      <a href="/" set:html={wave('Home')}></a>
+      {links.map((l) => <a href={l.href} set:html={wave(l.label)}></a>)}
+      <a href="/order/" set:html={wave('Your order')}></a>
+      <a href="/help/" set:html={wave('Help')}></a>
+    </nav>
+    <img src="/img/coin-cut-360.png" width="360" height="360" alt="" class="menu-coin" />
+  </div>
+
+  <main id="main"><slot /></main>
+
+  <footer class="foot" data-coins>
+    <div class="foot-top wrap">
+      <p class="foot-mark">lilt</p>
+      <ul class="foot-links">
+        <li><a class="link" href="/coin-jar/">Coin jar</a></li>
+        <li><a class="link" href="/big-cookie/">Big cookie</a></li>
+        <li><a class="link" href="/how-it-works/">How it works</a></li>
+        <li><a class="link" href="/order/">Your order</a></li>
+        <li><a class="link" href="/help/">Help</a></li>
+      </ul>
+    </div>
+    <div class="foot-bottom wrap">
+      <p>{SITE.maker}</p>
+      <p class="num"><span>{SITE.place}</span> · <time data-clock>--:--</time> IST</p>
+      <p class="credit"><a href={SITE.credit.href}>Design &amp; Systems · © Disojo Studio {year}</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" hidden>
+    <span data-toast-text>Added to your jar.</span>
+    <a class="btn small" href="/order/" set:html={wave('See your order')}></a>
+  </div>
+
+  <script>
+    import { initCart } from '../lib/cart.js';
+    import { initPage } from '../lib/page.js';
+    import { coinWorld } from '../lib/coins.js';
+    import { motion } from '../lib/motion.js';
+    initCart();
+    initPage();
+
+    // Footer: coins rain onto the big wordmark and pile up on its letters; tap for more, or throw them
+    const foot = document.querySelector('.foot');
+    const fw = coinWorld(foot, {
+      max: 50,
+      radius: () => Math.max(18, Math.min(34, innerWidth * 0.022)),
+      text: () => [foot.querySelector('.foot-mark')],
+      solids: () => [foot.querySelector('.foot-links')],
+      floor: () => foot.querySelector('.foot-bottom'),
+    });
+    if (motion) new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const mark = foot.querySelector('.foot-mark').getBoundingClientRect(), box = foot.getBoundingClientRect();
+      fw.rain(22, { every: 90, from: () => ({ x: mark.left - box.left + Math.random() * mark.width, y: -40 }) });
+    }, { rootMargin: '0px 0px -35% 0px' }).observe(foot);
+  </script>
+</body>
+</html>
+
+<style is:global>
+  /* Nav: wordmark and three quiet links that scroll away with the page. The jar (your order) stays. */
+  .nav{position:absolute;inset:0 0 auto 0;z-index:var(--z-nav);display:flex;align-items:center;gap:clamp(24px,4vw,56px);padding:var(--pad);padding-right:calc(var(--pad) + 76px)}
+  .mark{font-weight:800;font-size:28px;line-height:1;letter-spacing:-.05em;text-decoration:none}
+  .links{display:flex;gap:28px;font-weight:500;font-size:15px}
+  .links a{text-decoration:none;color:var(--chip-70);transition:color .3s}
+  .links a[aria-current="page"],.links a:hover{color:var(--chip)}
+  .menu-btn{display:none;position:fixed;z-index:calc(var(--z-menu) + 1);top:calc(var(--pad) - 12px + 7px);right:calc(var(--pad) + 64px);height:40px;padding:0 16px;border-radius:999px;
+    font:inherit;font-weight:600;font-size:15px;border:0;color:var(--chip);background:var(--surface);box-shadow:0 6px 20px rgb(36 22 18 / .1), 0 0 0 1px var(--chip-12);cursor:pointer}
+
+  .cart{position:fixed;top:calc(var(--pad) - 12px);right:var(--pad);z-index:var(--z-cart);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;
+    background:var(--surface);box-shadow:0 6px 20px rgb(36 22 18 / .1), 0 0 0 1px var(--chip-12);
+    text-decoration:none;color:var(--chip);transition:transform .6s var(--out)}
+  .cart svg{width:28px;height:34px;overflow:visible}
+  .cart .lid{fill:var(--lid)}
+  .cart .glass{fill:rgb(255 255 255 / .35);stroke:var(--chip);stroke-width:1.6}
+  .cart .coins circle{fill:var(--dough);stroke:var(--chip);stroke-width:1}
+  .cart-n{position:absolute;right:-2px;bottom:0;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--chip);color:var(--surface);
+    font-size:12px;font-weight:600;display:grid;place-items:center;transform:scale(0);transition:transform .5s var(--out)}
+  .cart.has .cart-n{transform:scale(1)}
+  .cart.bump{animation:bump .6s var(--out)}
+  @keyframes bump{30%{transform:scale(1.12) rotate(-6deg)}}
+  .cart:hover{transform:rotate(-4deg)}
+
+  .menu{position:fixed;inset:0;z-index:var(--z-menu);background:var(--surface);display:grid;align-content:center;padding:var(--pad);overflow:hidden}
+  .menu nav{display:grid;gap:4px}
+  .menu nav a{font-family:var(--serif);font-size:clamp(40px,11vw,64px);font-weight:400;letter-spacing:-.025em;line-height:1.1;text-decoration:none}
+  .menu-coin{position:absolute;right:-18vw;bottom:-10vw;width:70vw;max-width:420px;transform:rotate(24deg);pointer-events:none}
+
+  .foot{padding:var(--sec) 0 28px;overflow:hidden}
+  .foot-top,.foot-bottom{position:relative;z-index:1}
+  .foot-top{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;border-top:1px solid var(--chip-20);padding-top:clamp(40px,5vw,72px)}
+  .foot-mark{font-weight:800;font-size:clamp(110px,19vw,280px);line-height:.78;letter-spacing:-.065em;color:var(--chip)}
+  .foot-links{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:16px;padding-bottom:12px}
+  .foot-bottom{display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;margin-top:48px;font-size:var(--t-small);color:var(--chip-70)}
+  .foot-bottom .credit{margin-left:auto}
+  .foot-bottom .credit a{text-decoration:none;color:var(--chip)}
+  .foot-bottom .credit a:hover{color:var(--dough)}
+
+  .toast{position:fixed;left:50%;bottom:24px;z-index:var(--z-cart);transform:translateX(-50%);display:flex;align-items:center;gap:18px;
+    background:var(--surface);color:var(--chip);padding:8px 8px 8px 22px;border-radius:999px;box-shadow:0 12px 40px rgb(36 22 18 / .14), 0 0 0 1px var(--chip-12);
+    font-weight:500;white-space:nowrap;animation:toast .6s var(--out)}
+  @keyframes toast{from{transform:translate(-50%, 20px);opacity:0}}
+
+  .fly{position:fixed;z-index:var(--z-fly);width:56px;height:56px;pointer-events:none;left:0;top:0}
+
+  @media (max-width: 860px){
+    .links{display:none}
+    .menu-btn{display:block}
+    .nav{padding-right:calc(var(--pad) + 64px)}
+    .cart{width:52px;height:52px;top:calc(var(--pad) - 12px)}
+    .cart svg{width:26px;height:32px}
+    .foot-bottom .credit{margin-left:0}
+    .toast{left:12px;right:12px;transform:none;justify-content:space-between;white-space:normal}
+    @keyframes toast{from{transform:translateY(20px);opacity:0}}
+  }
+  @media (prefers-reduced-motion: reduce){ .cart,.cart-n,.toast{transition:none;animation:none} }
+</style>

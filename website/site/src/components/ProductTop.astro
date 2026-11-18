@@ -1,0 +1,52 @@
+---
+// Top of a product page: big photo, then name, line, price, quantity and the add button.
+import { wave } from '../lib/wave.js';
+import { rupees } from '../data/site.js';
+interface Props { p: any; img: { src: string; srcset: string; phone: string; alt: string; pos?: string }; facts: string[] }
+const { p, img, facts } = Astro.props;
+const nameWords = p.name.split(' ');
+const lastWord = nameWords.pop();
+---
+<section class="ptop" data-first>
+  <picture class="ptop-pic par" data-par>
+    <source media="(max-width: 860px)" srcset={img.phone} />
+    <img src={img.src} srcset={img.srcset} sizes="(max-width: 860px) 100vw, 58vw" width="2400" height="1340" alt={img.alt} style={img.pos ? `object-position:${img.pos}` : ''} fetchpriority="high" />
+  </picture>
+  <div class="ptop-text">
+    <h1 data-lines>{nameWords.join(' ')} <em>{lastWord}</em>.</h1>
+    <p class="lead ptop-blurb" data-reveal>{p.blurb}</p>
+    <ul class="facts" data-reveal>{facts.map((f) => <li>{f}</li>)}</ul>
+    <p class="price ptop-price num" data-reveal>{rupees(p.price)} <small>{p.unit}</small></p>
+    <div class="ptop-buy" data-reveal>
+      <div class="qty" data-qty data-value="1" id={`qty-${p.id}`}>
+        <button type="button" data-d="-1" aria-label={`One fewer`}>−</button>
+        <output class="num" aria-live="polite">1</output>
+        <button type="button" data-d="1" aria-label={`One more`}>+</button>
+      </div>
+      <button class="btn" type="button" data-add={p.id} data-qty-from={`#qty-${p.id}`} set:html={wave(p.add)}></button>
+    </div>
+    <p class="ptop-note" data-reveal>Pre-order for the first batch. You pay on the next step and get a receipt by email.</p>
+  </div>
+</section>
+
+<style>
+  .ptop{display:grid;grid-template-columns:1.3fr 1fr;min-height:100dvh;gap:clamp(24px,4vw,64px);padding-right:max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)))}
+  .ptop-pic{display:block;height:100dvh;position:sticky;top:0;
+    -webkit-mask-image:linear-gradient(to right, #000 72%, transparent), linear-gradient(to bottom, #000 82%, transparent);
+    mask-image:linear-gradient(to right, #000 72%, transparent), linear-gradient(to bottom, #000 82%, transparent);
+    -webkit-mask-composite:source-in;mask-composite:intersect}
+  .ptop-pic img{width:100%;height:112%;object-fit:cover}
+  .ptop-text{padding:calc(var(--pad) + 96px) 0 var(--pad);display:grid;align-content:center;gap:18px;justify-items:start;max-width:460px}
+  h1{max-width:9ch}
+  .facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;color:var(--chip-70);font-size:15px}
+  .facts li::before{content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--dough);margin-right:.7em;vertical-align:.08em}
+  .ptop-price{margin-top:10px}
+  .ptop-price small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--chip-70)}
+  .ptop-buy{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .ptop-note{font-size:var(--t-small);color:var(--chip-55);max-width:34ch}
+  @media (max-width: 860px){
+    .ptop{grid-template-columns:1fr;padding-right:0}
+    .ptop-pic{height:auto;aspect-ratio:4/5;position:static;-webkit-mask-image:linear-gradient(to bottom, #000 80%, transparent);mask-image:linear-gradient(to bottom, #000 80%, transparent)}
+    .ptop-text{padding:8px var(--pad) 24px}
+  }
+</style>

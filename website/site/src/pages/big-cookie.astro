@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductTop from '../components/ProductTop.astro';
+import BothBand from '../components/BothBand.astro';
+import { PRODUCTS } from '../data/site.js';
+const p = PRODUCTS.big;
+---
+<Base title="The big cookie" description={`${p.blurb} ₹${p.price}. Pre-order the first batch of Lilt.`} page="big">
+  <ProductTop p={p}
+    img={{ src: '/img/big-cookie-break-1200.jpg', srcset: '/img/big-cookie-break-1200.jpg 1200w, /img/big-cookie-break-2400.jpg 2400w', phone: '/img/big-cookie-break-phone.jpg', alt: 'A big chocolate chip cookie broken in two, a cookie coin beside it for size', pos: '38% 50%' }}
+    facts={['About 75 g', 'One cookie', 'Hand-baked']} />
+
+  <section class="coin-cta">
+    <picture class="cta-pic par melt" data-par>
+      <img src="/img/coin-hero-1200.jpg" srcset="/img/coin-hero-1200.jpg 1200w, /img/coin-hero-2400.jpg 2400w" sizes="100vw" width="2400" height="1340" alt="One cookie coin on a plain surface, a few crumbs around it" loading="lazy" />
+    </picture>
+    <div class="cta-copy wrap"><a class="coin-link" href="/coin-jar/" data-reveal>Or a jar of <em>coins</em> <span aria-hidden="true">→</span></a></div>
+  </section>
+
+  <BothBand />
+</Base>
+<style>
+  .coin-cta{position:relative;margin-top:var(--sec)}
+  .cta-pic{display:block;height:min(92dvh, 56vw)}
+  .cta-pic img{width:100%;height:112%;object-fit:cover}
+  .cta-copy{position:absolute;inset:auto 0 clamp(40px,6vw,96px) 0}
+  .coin-link{font-family:var(--serif);letter-spacing:-.025em;line-height:1;font-size:var(--t-h1);text-decoration:none;display:inline-block;max-width:10ch;transition:color .4s}
+  .coin-link em{color:var(--dough)}
+  .coin-link:hover{color:var(--dough)}
+  @media (max-width: 860px){ .cta-pic{height:auto;aspect-ratio:4/5} .cta-copy{position:static;margin-top:-8px} }
+</style>
